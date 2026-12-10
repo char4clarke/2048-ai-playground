@@ -1,0 +1,21 @@
+# Python environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# macOS and local editor settings
+.DS_Store
+.vscode/
+.idea/
+*.swp
+*~
+
+# Temporary output and the benchmark's default scratch file
+*.tmp
+/results.csv

@@ -1,0 +1,7 @@
+[project]
+name = "2048-playground"
+version = "0.1.0"
+description = "An educational 2048 platform for developing and evaluating AI agents."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = []
