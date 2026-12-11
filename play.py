@@ -214,8 +214,9 @@ def main():
                 make_move(direction)
             return 'break'
 
-    selector = ttk.Combobox(controls, textvariable=mode, values=['Manual', *AGENTS],
-                            state='readonly', width=10)
+    modes = ['Manual', *AGENTS]
+    selector = ttk.Combobox(controls, textvariable=mode, values=modes,
+                            state='readonly', width=max(map(len, modes)))
     selector.grid(row=0, column=0, sticky='ew')
     selector.bind('<<ComboboxSelected>>', switch_agent)
     ttk.Button(controls, text='Step', command=step_agent).grid(row=0, column=1)

@@ -1,7 +1,10 @@
 
-"""Baseline agents for the 2048 AI Playground."""
+"""Agents for the 2048 AI Playground."""
 
 import random
+from functools import partial
+
+from expectimax import expectimax_agent
 from game import legal_moves, move
 from heuristics import HUMAN_WEIGHTS, TUNED_WEIGHTS, evaluate_move
 
@@ -96,4 +99,5 @@ AGENTS = {
     "Greedy": greedy_agent,
     "Human Strategy": human_agent,
     "Tuned": tuned_agent,
+    "Expectimax Depth 2": partial(expectimax_agent, weights=TUNED_WEIGHTS, depth=2),
 }

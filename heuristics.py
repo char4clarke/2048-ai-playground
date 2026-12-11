@@ -74,9 +74,14 @@ def evaluate_board(board, weights):
 
 def evaluate_move(board, points, direction, weights):
     """Score the post-move board before spawning, then apply action features."""
+    return add_action_rewards(evaluate_board(board, weights), board, points, direction, weights)
+
+
+def add_action_rewards(value, board, points, direction, weights):
+    """Add this move's rewards to a leaf score or expected continuation value."""
     largest = max(map(max, board)) or 1
     return (
-        evaluate_board(board, weights)
+        value
         + immediate_merge_reward(points, largest, weights["points"])
         - weights["up_penalty"] * upward_move_penalty(direction)
     )

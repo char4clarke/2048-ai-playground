@@ -10,26 +10,34 @@ from agents import AGENTS
 from game import Game
 
 
-def benchmark_games(agents, seeds, output, *, name_column="agent"):
-    """Write games to an open CSV stream and yield scores and tiles by agent."""
+def benchmark_games(agents, seeds, output, *, name_column="agent", time_decisions=False):
+    """Write games to an open CSV stream and yield each agent's game records."""
     writer = csv.writer(output)
-    writer.writerow([name_column, "seed", "score", "max_tile", "moves", "seconds"])
+    columns = [name_column, "seed", "score", "max_tile", "moves", "seconds"]
+    if time_decisions:
+        columns.append("decision_seconds")
+    writer.writerow(columns)
     for name, agent in agents.items():
-        scores, max_tiles = [], []
+        records = []
         for seed in seeds:
             random.seed(seed)
             game = Game(seed)
+            decision_seconds = 0.0
             start = time.perf_counter()
             while not game.over:
-                if not game.step(agent(game.board)):
+                if time_decisions:
+                    decision_start = time.perf_counter()
+                direction = agent(game.board)
+                if time_decisions:
+                    decision_seconds += time.perf_counter() - decision_start
+                if not game.step(direction):
                     raise ValueError(f"{name} returned illegal move")
             max_tile = max(map(max, game.board))
-            writer.writerow([
-                name, seed, game.score, max_tile, game.moves, time.perf_counter() - start,
-            ])
-            scores.append(game.score)
-            max_tiles.append(max_tile)
-        yield name, scores, max_tiles
+            record = (seed, game.score, max_tile, game.moves,
+                      time.perf_counter() - start, decision_seconds)
+            writer.writerow((name, *(record if time_decisions else record[:-1])))
+            records.append(record)
+        yield name, records
 
 
 def main():
@@ -41,7 +49,8 @@ def main():
         parser.error("games must be positive")
 
     with open(args.output, "w", newline="") as output:
-        for name, scores, _ in benchmark_games(AGENTS, range(args.games), output):
+        for name, records in benchmark_games(AGENTS, range(args.games), output):
+            scores = [record[1] for record in records]
             print(f"{name}: mean={statistics.mean(scores):.1f}, "
                   f"median={statistics.median(scores):.1f}")
 
