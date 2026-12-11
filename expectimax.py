@@ -5,6 +5,8 @@ from functools import cache
 from game import empty_cells, legal_moves, move, place
 from heuristics import add_action_rewards, evaluate_board
 
+ADAPTIVE_EMPTY_THRESHOLD = 4
+
 
 def expected_spawn_value(board, value):
     """Average a continuation over each possible position and tile value."""
@@ -19,23 +21,30 @@ def expected_spawn_value(board, value):
     ) / len(cells)
 
 
-def expectimax_agent(board, weights, depth):
+def expectimax_agent(board, weights, depth, *, board_evaluator=None,
+                     terminal_score=None, action_rewards=None):
     """Return the best direction, or None if no move exists.
 
-    Depth counts player moves. A positive integer is required.
+    Depth counts player moves. A custom evaluator uses leaf scores alone unless
+    given an action_rewards callback with the same signature as add_action_rewards.
+    A terminal score replaces board evaluation when no moves remain.
     """
     if type(depth) is not int or depth < 1:
         raise ValueError("depth must be a positive integer")
+    if action_rewards is None and board_evaluator is None:
+        action_rewards = add_action_rewards
 
     @cache
     def leaf_value(position):
+        if board_evaluator is not None:
+            return board_evaluator(position)
         return evaluate_board(position, weights)
 
     @cache
     def max_node(position, remaining):
         directions = legal_moves(position)
         if not directions:
-            return None, leaf_value(position)
+            return None, leaf_value(position) if terminal_score is None else terminal_score
 
         def rank(direction):
             after_move, points = move(position, direction)
@@ -44,7 +53,9 @@ def expectimax_agent(board, weights, depth):
                 continuation = leaf_value(after_move)
             else:
                 continuation = chance_node(after_move, remaining - 1)
-            return add_action_rewards(continuation, after_move, points, direction, weights)
+            if action_rewards is None:
+                return continuation
+            return action_rewards(continuation, after_move, points, direction, weights)
 
         # Compare scores only so that max keeps the first legal direction on ties.
         return max(((direction, rank(direction)) for direction in directions),
@@ -62,3 +73,10 @@ def expectimax_agent(board, weights, depth):
         max_node.cache_clear()
         chance_node.cache_clear()
         leaf_value.cache_clear()
+
+
+def adaptive_expectimax_agent(board, weights, *, empty_threshold=ADAPTIVE_EMPTY_THRESHOLD,
+                              **search_options):
+    """Choose a depth once for this turn, from the root board's empty count."""
+    depth = 3 if len(empty_cells(board)) <= empty_threshold else 2
+    return expectimax_agent(board, weights, depth, **search_options)

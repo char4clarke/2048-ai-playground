@@ -1,12 +1,20 @@
-
 """Agents for the 2048 AI Playground."""
 
 import random
 from functools import partial
 
-from expectimax import expectimax_agent
+from expectimax import adaptive_expectimax_agent, expectimax_agent
 from game import legal_moves, move
-from heuristics import HUMAN_WEIGHTS, TUNED_WEIGHTS, evaluate_move
+from heuristics import (
+    EXPERT_TERMINAL_SCORE,
+    HUMAN_WEIGHTS,
+    TUNED_WEIGHTS,
+    evaluate_expert_board,
+    evaluate_move,
+)
+
+
+# Simple baselines
 
 
 def random_agent(board):
@@ -20,6 +28,16 @@ def corner_agent_simple(board):
     for direction in ("left", "down", "right", "up"):
         if direction in moves:
             return direction
+
+
+def greedy_agent(board):
+    return max(
+        legal_moves(board),
+        key=lambda d: move(board, d)[1]
+    )
+
+
+# Rule-based agent
 
 
 def corner_agent_smart(board):
@@ -65,11 +83,7 @@ def corner_agent_smart(board):
     return max(legal_moves(board), key=rank_move)
 
 
-def greedy_agent(board):
-    return max(
-        legal_moves(board),
-        key=lambda d: move(board, d)[1]
-    )
+# Weighted heuristic agents
 
 
 def heuristic_agent(board, weights):
@@ -87,17 +101,47 @@ def human_agent(board):
     """Human-inspired snake strategy with bottom-left anchoring."""
     return heuristic_agent(board, HUMAN_WEIGHTS)
 
+
 def tuned_agent(board):
     """Heuristic agent with experimentally tuned weights."""
     return heuristic_agent(board, TUNED_WEIGHTS)
 
 
-AGENTS = {
+# Probabilistic search agents
+
+TUNED_NAME = "Tuned Heuristic"
+SEARCH_AGENTS = {
+    depth: (f"Expectimax Depth {depth}", partial(expectimax_agent, weights=TUNED_WEIGHTS, depth=depth))
+    for depth in (1, 2, 3)
+}
+
+
+# Expert and adaptive search agents
+
+EXPERT_OPTIONS = {
+    "weights": None,
+    "board_evaluator": evaluate_expert_board,
+    "terminal_score": EXPERT_TERMINAL_SCORE,
+}
+EXPERT_AGENTS = {
+    "Expert Expectimax Depth 2": partial(expectimax_agent, depth=2, **EXPERT_OPTIONS),
+    "Adaptive Expectimax": partial(adaptive_expectimax_agent, weights=TUNED_WEIGHTS),
+    "Adaptive Expert Expectimax": partial(adaptive_expectimax_agent, **EXPERT_OPTIONS),
+}
+
+
+# The GUI shows every distinct strategy. Depth 1 is the tuned agent's control.
+BASELINE_AGENTS = {
     "Random": random_agent,
     "Simple Corner": corner_agent_simple,
     "Smart Corner": corner_agent_smart,
     "Greedy": greedy_agent,
     "Human Strategy": human_agent,
-    "Tuned": tuned_agent,
-    "Expectimax Depth 2": partial(expectimax_agent, weights=TUNED_WEIGHTS, depth=2),
+    TUNED_NAME: tuned_agent,
 }
+AGENTS = {
+    **BASELINE_AGENTS,
+    **dict(SEARCH_AGENTS[depth] for depth in (2, 3)),
+    **EXPERT_AGENTS,
+}
+DEFAULT_BENCHMARK_NAMES = (*BASELINE_AGENTS, SEARCH_AGENTS[2][0])

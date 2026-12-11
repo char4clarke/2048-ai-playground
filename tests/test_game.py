@@ -1,5 +1,8 @@
 import unittest
-from game import *
+
+from game import EMPTY, Game, empty_cells, merge, move
+
+
 class TestGame(unittest.TestCase):
     def test_merges(self):
         self.assertEqual(merge((2,2,2,2)),((4,4,0,0),8))
