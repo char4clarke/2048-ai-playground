@@ -3,6 +3,7 @@
 
 import random
 from game import legal_moves, move
+from heuristics import HUMAN_WEIGHTS, TUNED_WEIGHTS, evaluate_move
 
 
 def random_agent(board):
@@ -68,60 +69,24 @@ def greedy_agent(board):
     )
 
 
-def human_agent(board):
-    """Human-inspired snake strategy with bottom-left anchoring."""
-
-    # Follow a snake starting in the bottom-left corner.
-    path = [
-        (r, c)
-        for r in range(3, -1, -1)
-        for c in (range(4) if r % 2 else range(3, -1, -1))
-    ]
+def heuristic_agent(board, weights):
+    """Pick the highest-scoring legal move using the supplied weights."""
 
     def rank_move(direction):
         next_board, points = move(board, direction)
+        return evaluate_move(next_board, points, direction, weights)
 
-        chain = [next_board[r][c] for r, c in path]
-        largest = max(chain)
-
-        # Reward large tiles near the beginning of the snake.
-        shape = sum(
-            v / largest * (0.75 ** i)
-            for i, v in enumerate(chain)
-        )
-
-        # Penalize tiles that break the descending snake order.
-        disorder = sum(
-            max(0, b - a) / largest
-            for a, b in zip(chain, chain[1:])
-        )
-
-        # Preserve working space.
-        empty = chain.count(0)
-
-        # Count adjacent matching tiles for future merges.
-        pairs = sum(
-            1
-            for r in range(4)
-            for c in range(4)
-            if next_board[r][c]
-            for dr, dc in ((1, 0), (0, 1))
-            if r + dr < 4 and c + dc < 4
-            and next_board[r][c] == next_board[r + dr][c + dc]
-        )
-
-        # Balance the human-inspired strategic priorities.
-        return (
-            3.0 * shape
-            - 2.0 * disorder
-            + 0.12 * empty
-            + 0.08 * pairs
-            + 0.15 * points / largest
-            - 0.25 * (direction == "up")
-        )
-
+    # max keeps the first move on ties, using the engine's direction order.
     return max(legal_moves(board), key=rank_move)
 
+
+def human_agent(board):
+    """Human-inspired snake strategy with bottom-left anchoring."""
+    return heuristic_agent(board, HUMAN_WEIGHTS)
+
+def tuned_agent(board):
+    """Heuristic agent with experimentally tuned weights."""
+    return heuristic_agent(board, TUNED_WEIGHTS)
 
 
 AGENTS = {
@@ -130,4 +95,5 @@ AGENTS = {
     "Smart Corner": corner_agent_smart,
     "Greedy": greedy_agent,
     "Human Strategy": human_agent,
+    "Tuned": tuned_agent,
 }
