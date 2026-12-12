@@ -1,0 +1,2 @@
+# Keep saved CSV byte hashes stable across checkouts.
+*.csv -text whitespace=cr-at-eol

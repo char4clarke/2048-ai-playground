@@ -5,6 +5,8 @@ project uses Python 3.12 and the standard library. Tkinter is required for the G
 
 ## Setup and play
 
+Install uv and run these commands from the repository root.
+
 ```sh
 uv sync --locked
 uv run --locked python play.py
@@ -90,3 +92,21 @@ configurations unless you select specific names with `--agents`.
 References [Gabriele Cirulli’s original 2048](https://github.com/gabrielecirulli/2048)
 and [Robert Xiao’s 2048-ai](https://github.com/nneonneo/2048-ai). The expert
 evaluator retains the upstream [MIT notice](LICENSE-2048-ai).
+
+## Final independent benchmark
+
+The completed independent evaluation includes 825 comprehensive games and
+4,000 fast-agent games. The optional expert follow-up was skipped because
+the remaining time budget was too short. [Final findings and figures](results/final/independent/findings.md)
+· [Comprehensive CSV](results/final/independent/comprehensive.csv)
+· [Fast-agent CSV](results/final/independent/fast.csv)
+
+Regenerate the tables and figures from the saved CSVs:
+
+```sh
+uv run --locked --with matplotlib==3.11.2 python run_final.py --analysis-only
+```
+
+The [unattended run instructions](docs/experiments.md#independent-unattended-evaluation)
+cover the macOS launch command, progress log, and resumption. Matplotlib is
+installed only in the optional uv environment used for analysis.

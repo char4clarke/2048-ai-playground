@@ -75,5 +75,67 @@ include `decision_ms_per_move`. For a configuration's mean decision time,
 divide total decision time by total moves across games. Timing is machine
 and run dependent.
 
-Use a new path for each run. Create a `results/final/` directory when the
-comprehensive benchmark is ready.
+Use a new output path for each separate run. The submission's independent
+results are in [results/final/independent](../results/final/independent/findings.md).
+
+## Independent unattended evaluation
+
+The submitted run completed 825 comprehensive games and 4,000 fast-agent
+games. The optional expert phase was skipped because the remaining budget
+was too short. To reproduce the submitted tables and figures, use the
+analysis-only command below.
+
+The launch command below documents how the original run was started. With
+the submitted CSVs present, it resumes that plan and can start the optional
+expert phase if the budget allows. Use analysis-only to reproduce the
+submission. For a separate experiment with different seeds, use
+`benchmark.py --start-seed` and a fresh output path. For long runs on macOS,
+keep the Mac plugged in with the lid open.
+
+```sh
+uv run --locked --with matplotlib==3.11.2 python -c 'import matplotlib'
+caffeinate -i uv run --locked --with matplotlib==3.11.2 python run_final.py
+```
+
+The workflow runs all eleven agents on seeds 3000–3074 (825 games), then
+the eight fast agents on seeds 4000–4499 (4,000 games). It considers the
+three expert variants on seeds 5000–5049 only after both earlier phases finish
+and when the remaining budget covers a conservative estimate plus ten
+minutes. The default game budget is 7 hours 40 minutes per invocation.
+Historical mean game runtimes imply about 5 h 57 min for the comprehensive
+phase, another 1 h 24 min for the fast phase, and roughly 1 h 39 min for all
+50 optional seeds. The optional phase will likely be skipped in the default
+session. Actual duration depends on how long the new games last.
+
+The runner checks the budget before starting each game. A game already in
+progress can finish after the deadline, and analysis runs afterward. A single
+Ctrl+C or SIGTERM requests a stop after the current game. A forced termination
+may interrupt that game. The runner writes, flushes, and synchronizes each
+completed row, then resumes by agent and seed. Rows from a partial seed stay
+in the raw data and enter the matched analysis once every agent has a result.
+
+Raw data, progress, provenance, and regenerated reports live under
+`results/final/independent/`:
+
+- `comprehensive.csv`, `fast.csv`, and `expert.csv` are created as phases start.
+- `benchmark.log` records local progress across invocations and is ignored by Git.
+- `run.json` records the frozen source hashes, Git status, Python, host, and plan.
+- `findings.md`, phase-specific tables, and `figures/` use only fully matched
+  seeds within each phase. Existing exploratory and historical results keep
+  their separate paths.
+
+**Resume** with the same command, and use `--budget-hours` to set the new
+session's budget. The saved game counts are picked up automatically. For a
+new run, `--games-a`, `--games-b`, and `--games-c` set the target seed counts.
+Use `--games-c 0` to disable the optional phase. A resume rejects changed
+counts, source/environment mismatches, and malformed or duplicate rows.
+Avoid launching another runner or editing the CSVs while the workflow is
+active.
+
+```sh
+# Resume the same plan with two more hours.
+caffeinate -i uv run --locked --with matplotlib==3.11.2 python run_final.py --budget-hours 2
+
+# Read existing rows and regenerate the reports without playing any games.
+uv run --locked --with matplotlib==3.11.2 python run_final.py --analysis-only
+```

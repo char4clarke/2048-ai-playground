@@ -1,0 +1,84 @@
+{
+  "git_commit": "b53394cc10d34ad639a622caf328a3380e082307",
+  "working_tree": [
+    " M README.md",
+    " M benchmark.py",
+    " M docs/experiments.md",
+    "?? analyze.py",
+    "?? results/figures/",
+    "?? results/final-findings.md",
+    "?? results/final/",
+    "?? run_final.py"
+  ],
+  "implementation": {
+    "files_sha256": {
+      "game.py": "865aab868f183151e7bb1b82f88cf33c2f962b1ce53172b22b99a5e5507a4b4c",
+      "agents.py": "caa4a9c262fbe66ca2f08b8a7d33418a61aa88a94605dff6f51a2fbf713d8216",
+      "heuristics.py": "7ef5cbe655fbb11d6c2a056e78b379ada6808cbb3b7fa75fc2f2054bd9bba333",
+      "expectimax.py": "adb2dcaa8d2b34883e68f2f2438970fbf139cfa5a3de418243490643c6a58cbf",
+      "benchmark.py": "0e9dad48d986e66e5b32c87cf83262307a12ce2cb17aa7aebba3e4e97ad2c0a1"
+    },
+    "python": "3.12.16 (main, Oct 25 2026, 18:24:37) [Clang 17.0.0 (clang-1700.0.13.5)]",
+    "platform": "macOS-15.7.4-x86_64-i386-64bit",
+    "host": "Charless-MacBook-Pro-2.local"
+  },
+  "plan": {
+    "comprehensive": {
+      "start": 3000,
+      "count": 75,
+      "agents": [
+        "Random",
+        "Simple Corner",
+        "Smart Corner",
+        "Greedy",
+        "Human Strategy",
+        "Tuned Heuristic",
+        "Expectimax Depth 2",
+        "Expectimax Depth 3",
+        "Expert Expectimax Depth 2",
+        "Adaptive Expectimax",
+        "Adaptive Expert Expectimax"
+      ]
+    },
+    "fast": {
+      "start": 4000,
+      "count": 500,
+      "agents": [
+        "Random",
+        "Simple Corner",
+        "Smart Corner",
+        "Greedy",
+        "Human Strategy",
+        "Tuned Heuristic",
+        "Expectimax Depth 2",
+        "Expert Expectimax Depth 2"
+      ]
+    },
+    "expert": {
+      "start": 5000,
+      "count": 50,
+      "agents": [
+        "Expert Expectimax Depth 2",
+        "Adaptive Expectimax",
+        "Adaptive Expert Expectimax"
+      ]
+    }
+  },
+  "historical_sha256": {
+    "results/baseline/results.csv": "1c599f47c97953fe37e0137a153ecbced5dc3151a39e449a2abf9b00e7a9c3b3",
+    "results/baseline/tuned-baseline.csv": "da0171e15415966d320879bbd47fecd9544ad98b96906273ce50011e899728b0",
+    "results/heuristics/ablation-tuning.csv": "056eeabb033ffaa8c5133c3a38f5b544ba91d6ee28bc93648eefb09cbfd9f9b5",
+    "results/heuristics/custom-tuning-v1.csv": "8d9fa7e291ee0bc26ef027165e94fedd9d41f458241a16226b1b8f947961c8d1",
+    "results/heuristics/custom-tuning-v2.csv": "23f0bdbd0272d36533daa0583360925cae9a15409ce3e2e6f5d5a4bf66d7acee",
+    "results/heuristics/heuristic-validation.csv": "34755402023329c3f6bc7f7ad76dd9b95cc2ab80caf3f7591ccb7e33272679c9",
+    "results/search/search-smoke-1000.csv": "eea5db7254b6aeaed810ff753d88479cdfeebdc8ac1c03575346854cfbc67c16",
+    "results/search/search-depth-2-final.csv": "1786a7ad71cde554905b3cc788916deff60f63b1daf028153ad02401c289ebcb",
+    "results/search/search-depth-3-final.csv": "8283a5a8f672a967fc4d9442a6593cc8b56bd4ceca639e99ae1be48eed4aef91",
+    "results/expert/expert-adaptive-pilot-2000-2004.csv": "cfb8ff1e606501307068338ae0d00a6f375914d9def403450da3fcda345246ed",
+    "results/expert/expert-adaptive-2005-2019.csv": "8ccccd1d42ed83906dbab0e0bb0aa1ce405fbff21e843335ac1daf8e1eeb1812",
+    "results/final/matched-agents-2000-2019.csv": "8c4fe8ac0e00dd8fdf05fbe67e04a3909433dcc287e3d59ff92c747e97aea5cd",
+    "results/final/matched-baselines-2000-2019.csv": "a0a03fbafa2efbd2e3c0baa7a0a066208a5829537d9c609cbf72ce45bea0c87b"
+  },
+  "benchmark_wall_seconds": 25156.069988254,
+  "last_stop": "Optional expert phase skipped because the remaining budget was too short."
+}

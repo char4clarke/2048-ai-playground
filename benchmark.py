@@ -29,7 +29,7 @@ def play_game(agent, seed, *, time_decisions=False):
 
 
 def benchmark_games(agents, seeds, output, *, name_column="agent", time_decisions=False,
-                    decision_rate=False):
+                    decision_rate=False, progress=False):
     """Write games to an open CSV stream and yield each agent's game records."""
     columns = [name_column, "seed", "score", "max_tile", "moves", "seconds"]
     time_decisions = time_decisions or decision_rate
@@ -39,6 +39,7 @@ def benchmark_games(agents, seeds, output, *, name_column="agent", time_decision
         columns.append("decision_ms_per_move")
     writer = csv.writer(output)
     writer.writerow(columns)
+    output.flush()
     for name, agent in agents.items():
         records = []
         for seed in seeds:
@@ -50,8 +51,10 @@ def benchmark_games(agents, seeds, output, *, name_column="agent", time_decision
             if decision_rate:
                 row += (1000 * record[-1] / record[3],)
             writer.writerow(row)
+            output.flush()
             records.append(record)
-        output.flush()
+            if progress:
+                print(f"{name} | seed {seed} | score {record[1]} | {record[4]:.2f} s", flush=True)
         yield name, records
 
 
@@ -75,7 +78,7 @@ def add_run_arguments(parser):
 
 
 def run_benchmark(parser, args, agents, default_output, *, name_column="agent",
-                  detailed=False, time_decisions=False, decision_rate=False):
+                  detailed=False, time_decisions=False, decision_rate=False, progress=False):
     if args.games < 1:
         parser.error("games must be positive")
     if args.agents:
@@ -93,7 +96,7 @@ def run_benchmark(parser, args, agents, default_output, *, name_column="agent",
     with output:
         for name, records in benchmark_games(
             agents, seeds, output, name_column=name_column,
-            time_decisions=time_decisions, decision_rate=decision_rate,
+            time_decisions=time_decisions, decision_rate=decision_rate, progress=progress,
         ):
             summary = summarize(records, detailed=detailed,
                                 time_decisions=time_decisions or decision_rate)
@@ -103,14 +106,22 @@ def run_benchmark(parser, args, agents, default_output, *, name_column="agent",
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     add_run_arguments(parser)
+    parser.add_argument("--all-agents", action="store_true", help="include all 11 strategies")
+    parser.add_argument("--time-decisions", action="store_true", help="record total agent time per game")
+    parser.add_argument("--progress", action="store_true", help="print progress after each game")
     args = parser.parse_args()
+    if args.all_agents and args.agents:
+        parser.error("choose either --all-agents or --agents")
     if args.agents:
         depth_one_name, depth_one_agent = SEARCH_AGENTS[1]
         agents = {**AGENTS, depth_one_name: depth_one_agent}
         args.agents = [TUNED_NAME if name == "Tuned" else name for name in args.agents]
+    elif args.all_agents:
+        agents = AGENTS
     else:
         agents = {name: AGENTS[name] for name in DEFAULT_BENCHMARK_NAMES}
-    run_benchmark(parser, args, agents, "results.csv")
+    run_benchmark(parser, args, agents, "results.csv",
+                  time_decisions=args.time_decisions, progress=args.progress)
 
 
 if __name__ == "__main__":

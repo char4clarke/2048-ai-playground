@@ -19,3 +19,7 @@ htmlcov/
 # Temporary output and the benchmark's default scratch file
 *.tmp
 /results.csv
+
+# Local files from the unattended benchmark
+/results/final/independent/.lock
+/results/final/independent/benchmark.log
