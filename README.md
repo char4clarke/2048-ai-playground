@@ -3,6 +3,8 @@
 Play 2048, watch AI agents, and compare strategies on matched random seeds. The
 project uses Python 3.12 and the standard library. Tkinter is required for the GUI.
 
+![2048 AI Playground demo](docs/demo.png)
+
 ## Setup and play
 
 Install uv and run these commands from the repository root.
